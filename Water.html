@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Envaro — Smart Water Only</title>
+<link rel="stylesheet" href="css/header&footer.css">
+<style>
+body { font-family:'Segoe UI', sans-serif; background:#f5f8f7; margin:0; padding-top:80px; display:flex; flex-direction:column; min-height:100vh; }
+#chatContainer { max-width:700px; margin:50px auto; height:70vh; background:#fff; border-radius:25px; padding:25px; display:flex; flex-direction:column; overflow-y:auto; box-shadow:0 15px 35px rgba(0,0,0,0.15); }
+.message { max-width:75%; padding:15px 20px; margin:10px 0; border-radius:25px; word-wrap:break-word; opacity:0; transform:translateY(20px); animation:fadeSlide 0.5s forwards; position:relative; }
+@keyframes fadeSlide { to { opacity:1; transform:translateY(0); } }
+.bot { background:#28a745; color:#fff; align-self:flex-start; }
+.bot::before { content:"🤖"; position:absolute; left:-25px; }
+.user { background:#eafaf3; color:#222; align-self:flex-end; }
+.user::before { content:"🧑"; position:absolute; right:-25px; }
+#inputContainer { max-width:700px; margin:0 auto 50px auto; display:flex; padding:10px; gap:10px; }
+#userInput { flex:1; padding:16px 22px; border-radius:30px; border:2px solid #28a745; outline:none; font-size:1rem; transition:0.3s; }
+#userInput:focus { box-shadow:0 0 15px rgba(40,167,69,0.5); }
+#sendBtn { padding:16px 30px; border-radius:30px; border:none; background:#28a745; color:#fff; font-weight:bold; cursor:pointer; transition:0.3s; }
+#sendBtn:hover { transform:scale(1.1); box-shadow:0 8px 25px rgba(0,0,0,0.2); }
+@media screen and (max-width:768px){ #chatContainer{height:60vh;margin:30px 10px;} #inputContainer{margin:0 10px 30px 10px;} }
+</style>
+</head>
+<body>
+
+<header class="enviro-header">
+  <div class="enviro-header-inner">
+    <a href="index.html" class="enviro-logo">🌱 Envaro AI</a>
+    <nav class="enviro-nav">
+      <a href="index.html" class="enviro-link">Home</a>
+      <a href="about.html" class="enviro-link">About</a>
+      <a href="services.html" class="enviro-link active">Services</a>
+      <a href="signup.html" class="enviro-btn">Sign Up</a>
+    </nav>
+    <button class="enviro-menu-btn">☰</button>
+  </div>
+</header>
+
+<div id="chatContainer"></div>
+<div id="inputContainer">
+  <input type="text" id="userInput" placeholder="أدخل إجابتك هنا..." />
+  <button id="sendBtn">إرسال</button>
+</div>
+
+<footer class="enviro-footer">
+  <div class="enviro-footer-inner">
+    <div class="footer-section footer-about">
+      <img src="img/logo.png" alt="Envaro Logo" class="footer-logo">
+    </div>
+    <div class="footer-section footer-links">
+      <h3>🔗 Quick Links</h3>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="services.html">Services</a>
+      <a href="signup.html">Sign Up</a>
+    </div>
+    <div class="footer-section footer-contact">
+      <h3>📞 Contact Us</h3>
+      <p>Email: support@envaro.ai</p>
+      <p>Phone: +20 123 456 7890</p>
+    </div>
+  </div>
+  <div class="footer-bottom"><p>© 2025 Envaro — All Rights Reserved</p></div>
+</footer>
+
+<script>
+// Toggle mobile menu
+const menuBtn = document.querySelector('.enviro-menu-btn');
+const nav = document.querySelector('.enviro-nav');
+menuBtn.addEventListener('click', () => nav.classList.toggle('active'));
+
+// ===== Smart Water Only Quiz =====
+const chatContainer = document.getElementById("chatContainer");
+const userInput = document.getElementById("userInput");
+const sendBtn = document.getElementById("sendBtn");
+
+const questions = [
+  {q:"ما نوع المحصول؟ (خضار/فاكهة/أشجار)", key:"crop"},
+  {q:"ما مساحة الأرض بالمتر²؟", key:"area"},
+  {q:"ما نوع التربة؟ (رملية/طينية/مختلطة)", key:"soil"},
+  {q:"كم مرة تسقي النباتات أسبوعيًا؟", key:"watering"},
+  {q:"هل تريد تقدير كمية المياه الموفرة؟ (نعم/لا)", key:"estimate"}
+];
+
+let answers = {};
+let currentQ = 0;
+
+function addMessage(text, sender){
+  const div = document.createElement("div");
+  div.className = "message "+sender;
+  div.textContent = text;
+  chatContainer.appendChild(div);
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function calculateWater(){
+  const area = parseFloat(answers["area"]);
+  let waterPerM2 = 0;
+
+  switch(answers["crop"].toLowerCase()){
+    case "خضار": waterPerM2=5; break;
+    case "فاكهة": waterPerM2=7; break;
+    case "أشجار": waterPerM2=10; break;
+    default: waterPerM2=6;
+  }
+
+  const soil = answers["soil"].toLowerCase();
+  if(soil==="طينية") waterPerM2 *=0.9;
+  else if(soil==="رملية") waterPerM2 *=1.1;
+
+  const totalWater = area*waterPerM2;
+
+  let result = `💧 استخدم ${waterPerM2.toFixed(1)} لتر لكل متر².\n`;
+  result += `🔹 إجمالي الماء المطلوب: ${totalWater.toFixed(1)} لتر.\n`;
+
+  if(answers["estimate"].toLowerCase()==="نعم"){
+    const savedWater = totalWater*0.25;
+    result += `💡 باستخدام نظام ذكي يمكنك توفير تقريبًا ${savedWater.toFixed(1)} لتر ماء.`;
+  }
+
+  return result;
+}
+
+function askNext(){
+  if(currentQ<questions.length){
+    addMessage(questions[currentQ].q,"bot");
+  } else {
+    const rec = calculateWater();
+    addMessage(rec,"bot");
+  }
+}
+
+addMessage("مرحبًا! سأساعدك على تحديد كمية المياه المثلى لمحصولك. 🌱", "bot");
+askNext();
+
+sendBtn.addEventListener("click", () => {
+  const text = userInput.value.trim();
+  if(!text) return;
+  addMessage(text,"user");
+  answers[questions[currentQ].key] = text;
+  userInput.value = "";
+  currentQ++;
+  setTimeout(askNext,500);
+});
+
+userInput.addEventListener("keypress", e => { if(e.key==="Enter") sendBtn.click(); });
+</script>
+
+</body>
+</html>
